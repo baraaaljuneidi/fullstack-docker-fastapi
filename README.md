@@ -24,8 +24,8 @@ CSV files (data/) ──► SQL Server 2022 ──► FastAPI (:8000) ──► 
 
 Requirements: Docker with Docker Compose.
 
-1. Download the dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-   and extract the 9 CSV files into `data/`.
+1. Clone the repo. The 9 Olist CSV files are already in `data/`
+   (source: [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0).
 2. Create your `.env` file and set a password:
    ```bash
    cp .env.example .env

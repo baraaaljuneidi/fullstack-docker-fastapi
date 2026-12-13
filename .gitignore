@@ -11,7 +11,5 @@ __pycache__/
 .idea/
 .vscode/
 
-# Dataset (download from Kaggle, see README)
-data/*
-!data/.gitkeep
+# Zip archives (the CSVs in data/ are committed)
 *.zip
