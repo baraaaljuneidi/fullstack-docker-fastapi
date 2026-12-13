@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports: ["1433:1433"]
+    volumes: [dbdata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${MSSQL_SA_PASSWORD}' -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 10
+      start_period: 20s
+
+  db-init: # runs the DDL files once, then exits
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db: { condition: service_healthy }
+    volumes: [ ./db/init:/init ]
+    entrypoint: >
+      /opt/mssql-tools18/bin/sqlcmd -S db -U sa -P "${MSSQL_SA_PASSWORD}" -C
+      -i /init/01_create_database.sql,/init/02_create_tables.sql
+
+  loader: # loads the CSVs once, then exits
+    build: ./db
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    environment:
+      DB_URL: "mssql+pymssql://sa:${MSSQL_SA_PASSWORD}@db:1433/olist"
+      DATA_DIR: /data
+    volumes: [ ./data:/data ]
+
+
+  api:
+      build: ./api
+      depends_on:
+        loader: { condition: service_completed_successfully }
+      environment:
+        DB_URL: "mssql+pymssql://sa:${MSSQL_SA_PASSWORD}@db:1433/olist"
+      ports: [ "8000:8000" ]
+
+  ui:
+      build: ./ui
+      depends_on: [ api ]
+      environment:
+        API_URL: "http://api:8000"
+      ports: [ "8080:8080" ]
+
+volumes:
+  dbdata:

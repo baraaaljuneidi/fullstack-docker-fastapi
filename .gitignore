@@ -1,0 +1,17 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# Dataset (download from Kaggle, see README)
+data/*
+!data/.gitkeep
+*.zip
